@@ -1,0 +1,111 @@
+PASS historical reconciliation & no future attendance {"people":3625,"reg":2800,"att":2050,"spend":274000,"reach":666297,"statuses":{"confirmed":2500,"cancelled":183,"interested":29,"waitlisted":88}}
+PASS changed-data forecast & stored state 2794 2922
+PASS campaign and follow-up Paid intent + creators: 500/1,150 registrations (43.5%), ₹42,000 spent, 952 forecast registrations, 582 projected arrivals, ₹168 forecast acquisition CPA vs ₹160 threshold. CHANGE. Observed reach-to-registration 1.0%; assumed show-up 50.0% before uplift. Source: current simulated campaign ledger.
+Diagnosis: compare conversion and cost against thresholds; the largest measured leak is a candidate for testing, not proof of cause. Test landing-page friction or audience intent before increasing spend.
+PASS task proposal does not mutate until confirmed; persisted
+PASS uncertainty and historical comparison
+PASS all local engine tests
+PASS 1. How many clicks did college partnerships generate? (query language)
+PASS 2. What is the number of deduplicated daily marketing records by owner?
+PASS 3. What is the maximum daily net spend for paid social?
+PASS 4. What are the unique verified admitted people grouped by source?
+PASS 5. How many external people by first touch campaign?
+PASS 6. What is the mean registration count per acquisition campaign?
+PASS 7. How much is committed to campaign owners?
+PASS 8. How many open tasks exist, and how does that change?
+PASS 9. What is the paid forecast after I change registrations?
+PASS 10. What percent of people registered historically?
+PASS 11. Can I query the reason for no-shows?
+PASS 12. Is a draft task saved automatically?
+PASS mocked Gemini function-call round trip (not live API)
+12 local query/tool scenarios + 1 mocked model loop passed
+PASS Chromium DOM rendering and query input via injected HTML.
+BLOCKED: HTTP origin reload test (net::ERR_BLOCKED_BY_ADMINISTRATOR); no live Gemini API key or Vercel account connected.
+
+=== V3 regression and presentation tests ===
+PASS historical reconciliation & no future attendance {"people":3625,"reg":2800,"att":2050,"spend":274000,"reach":666297,"statuses":{"confirmed":2500,"cancelled":183,"interested":29,"waitlisted":88}}
+PASS changed-data forecast & stored state 2794 2922
+PASS campaign and follow-up Paid intent + creators: 500/1,150 registrations (43.5%), ₹42,000 spent, 952 forecast registrations, 582 projected arrivals, ₹168 forecast acquisition CPA vs ₹160 threshold. CHANGE. Observed reach-to-registration 1.0%; assumed show-up 50.0% before uplift. Source: current simulated campaign ledger.
+Diagnosis: compare conversion and cost against thresholds; the largest measured leak is a candidate for testing, not proof of cause. Test landing-page friction or audience intent before increasing spend.
+PASS task proposal does not mutate until confirmed; persisted
+PASS uncertainty and historical comparison
+PASS all local engine tests
+PASS 1. How many clicks did college partnerships generate? (query language)
+PASS 2. What is the number of deduplicated daily marketing records by owner?
+PASS 3. What is the maximum daily net spend for paid social?
+PASS 4. What are the unique verified admitted people grouped by source?
+PASS 5. How many external people by first touch campaign?
+PASS 6. What is the mean registration count per acquisition campaign?
+PASS 7. How much is committed to campaign owners?
+PASS 8. How many open tasks exist, and how does that change?
+PASS 9. What is the paid forecast after I change registrations?
+PASS 10. What percent of people registered historically?
+PASS 11. Can I query the reason for no-shows?
+PASS 12. Is a draft task saved automatically?
+PASS mocked Gemini function-call round trip (not live API)
+12 local query/tool scenarios + 1 mocked model loop passed
+PASS readable query summary, source and filters
+PASS readable unsupported field response
+PASS half-rate stop / minimum sample hold
+Hosted acceptance reference (not live model tests): {"collegeClicks":6736,"paidSpend":93000,"registeredArrivalShare":68.75,"remainingUnallocated":30000,"unknown":"No causal no-show field"}
+Answer: Total clicks: 6,736
+
+Source: daily_marketing | 2025-04-20
+Method: Total clicks | Filters: campaign_id = C04 | 74 matched records.
+PASS injected browser document: readable query and confirmation workflow; origin reload not tested.
+HTTP origin reload: BLOCKED BY ADMINISTRATOR (localhost and intercepted test HTTPS origin); not verified.
+Live Gemini/public deployment: NOT RUN (no account connection or key).
+
+V4 regression rerun: all three local test scripts passed; 3 slides verified, slides 2–3 pixel-identical. Expected case scenario weights arithmetic verified (2343.8 / 2415.65 / 2487.5). Live Gemini and hosted reload remain unverified.
+PASS historical reconciliation & no future attendance {"people":3625,"reg":2800,"att":2050,"spend":274000,"reach":666297,"statuses":{"confirmed":2500,"cancelled":183,"interested":29,"waitlisted":88}}
+PASS changed-data forecast & stored state 2794 2922
+PASS campaign and follow-up Paid intent + creators: 500/1,150 registrations (43.5%), ₹42,000 spent, 952 forecast registrations, 582 projected arrivals, ₹168 forecast acquisition CPA vs ₹160 threshold. CHANGE. Observed reach-to-registration 1.0%; assumed show-up 50.0% before uplift. Source: current simulated campaign ledger.
+Diagnosis: compare conversion and cost against thresholds; the largest measured leak is a candidate for testing, not proof of cause. Test landing-page friction or audience intent before increasing spend.
+PASS task proposal does not mutate until confirmed; persisted
+PASS uncertainty and historical comparison
+PASS all local engine tests
+PASS 1. How many clicks did college partnerships generate? (query language)
+PASS 2. What is the number of deduplicated daily marketing records by owner?
+PASS 3. What is the maximum daily net spend for paid social?
+PASS 4. What are the unique verified admitted people grouped by source?
+PASS 5. How many external people by first touch campaign?
+PASS 6. What is the mean registration count per acquisition campaign?
+PASS 7. How much is committed to campaign owners?
+PASS 8. How many open tasks exist, and how does that change?
+PASS 9. What is the paid forecast after I change registrations?
+PASS 10. What percent of people registered historically?
+PASS 11. Can I query the reason for no-shows?
+PASS 12. Is a draft task saved automatically?
+PASS mocked Gemini function-call round trip (not live API)
+12 local query/tool scenarios + 1 mocked model loop passed
+PASS readable query summary, source and filters
+PASS readable unsupported field response
+PASS half-rate stop / minimum sample hold
+Hosted acceptance reference (not live model tests): {"collegeClicks":6736,"paidSpend":93000,"registeredArrivalShare":68.75,"remainingUnallocated":30000,"unknown":"No causal no-show field"}
+
+V5 terminology update: all three local test suites rerun successfully. Browser-rendered Overview verified both full-plan labels, unchanged 2,794 forecast, readable analyst and confirmed-task workflow. HTTP reload and live Gemini remain unverified.
+PASS historical reconciliation & no future attendance {"people":3625,"reg":2800,"att":2050,"spend":274000,"reach":666297,"statuses":{"confirmed":2500,"cancelled":183,"interested":29,"waitlisted":88}}
+PASS changed-data forecast & stored state 2794 2922
+PASS campaign and follow-up Paid intent + creators: 500/1,150 registrations (43.5%), ₹42,000 spent, 952 forecast registrations, 582 projected arrivals, ₹168 forecast acquisition CPA vs ₹160 threshold. CHANGE. Observed reach-to-registration 1.0%; assumed show-up 50.0% before uplift. Source: current simulated campaign ledger.
+Diagnosis: compare conversion and cost against thresholds; the largest measured leak is a candidate for testing, not proof of cause. Test landing-page friction or audience intent before increasing spend.
+PASS task proposal does not mutate until confirmed; persisted
+PASS uncertainty and historical comparison
+PASS all local engine tests
+PASS 1. How many clicks did college partnerships generate? (query language)
+PASS 2. What is the number of deduplicated daily marketing records by owner?
+PASS 3. What is the maximum daily net spend for paid social?
+PASS 4. What are the unique verified admitted people grouped by source?
+PASS 5. How many external people by first touch campaign?
+PASS 6. What is the mean registration count per acquisition campaign?
+PASS 7. How much is committed to campaign owners?
+PASS 8. How many open tasks exist, and how does that change?
+PASS 9. What is the paid forecast after I change registrations?
+PASS 10. What percent of people registered historically?
+PASS 11. Can I query the reason for no-shows?
+PASS 12. Is a draft task saved automatically?
+PASS mocked Gemini function-call round trip (not live API)
+12 local query/tool scenarios + 1 mocked model loop passed
+PASS readable query summary, source and filters
+PASS readable unsupported field response
+PASS half-rate stop / minimum sample hold
+Hosted acceptance reference (not live model tests): {"collegeClicks":6736,"paidSpend":93000,"registeredArrivalShare":68.75,"remainingUnallocated":30000,"unknown":"No causal no-show field"}
