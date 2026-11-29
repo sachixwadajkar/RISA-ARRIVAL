@@ -7,9 +7,27 @@
 ## 60-second summary
 - **Choice:** Challenge A, Mumbai; verified unique external arrivals, not registration vanity metrics.
 - **Targets:** 2,050 historical → ~2,300–2,500 expected planning case (assumed weights) / 3,000 full-plan target / 3,600 stretch; 749 historical-rate downside; ₹300k cap, ₹30k reserve.
-- **Run:** open `index.html` or serve it over HTTP; Vercel deployment enables keyless Gemini for reviewers once configured.
-- **Verified:** reconciliation, editable forecast, task confirmation, query tools and mocked Gemini tool-response loop (see tests).
-- **Known gaps:** no live Gemini call or public URL without owner credentials; local state is single-browser; conversion lift and capacity must be validated.
+- **Run:** [Open the hosted ARRIVAL demo](https://risa-arrival.vercel.app) — no reviewer API key needed; offline HTML is also included.
+- **Verified:** four local test suites; five hosted analytical questions answered correctly (4/5 live on first attempt; 5/5 after retest); confirmed task saved and shown after reported browser reload.
+- **Known gaps:** Gemini tool-loop limits can trigger a labeled local fallback; task drafting used fallback; state is single-browser; conversion and capacity assumptions require validation. Public incognito access, endpoint rate limits and hosted campaign-edit reload remain unverified.
+
+## Live deployment & acceptance record — 29 November 2026
+
+**Live application:** https://risa-arrival.vercel.app  
+**Source repository:** https://github.com/sachixwadajkar/RISA-ARRIVAL (private; grant evaluator access if needed).  
+**Environment:** Vercel production, Gemini server-side proxy (configured model `gemini-3.5-flash-lite`); API credentials are not included in source. Deployment and hosted test results are based on the project owner's browser transcript and screenshots, not an independent automated remote test.
+
+| Hosted acceptance question | Expected / observed | Result |
+|---|---|---|
+| Historical College Partnerships clicks | 6,736; historical_campaigns, C04, cutoff 2025-04-20 | Live pass |
+| Historical Paid Social net spend | ₹93,000; groupby spend filtered to Paid Social | Live pass |
+| Registered external show-up, excluding walk-ins | 1,925 / 2,800 = 68.75% | Correct fallback first; live pass on clarified retest |
+| Unallocated planned marketing budget | ₹30,000; ₹300,000 cap minus ₹270,000 committed | Live pass |
+| Can transport explain most no-shows? | Insufficient causal evidence | Live pass |
+
+**First-attempt live success:** 4/5; **final live question coverage:** 5/5 after one retest; **answer accuracy:** 5/5 including fallback. The live task prompt reached the Gemini tool-loop limit; the local analyst correctly identified paid intent underperformance (₹215 projected acquisition CPA vs ₹160 threshold), drafted a task, and saved it on explicit confirmation. The saved task was assigned to Arjun, campaign B4, due 2027-02-03. It appeared on the execution board as Open, then In progress in the screenshot submitted after the requested reload. This is owner-reported reload verification, not an independent browser automation replay. The saved action did not include an explicit numerical acceptance criterion; adding CPA ≤ ₹160 would strengthen it.
+
+Evidence: `verification/Task_saved.png`, `verification/Task_after_reported_reload.png`, and `tests/TEST_RESULTS.txt`. All four local Node test scripts were rerun on the merged V5 + live-fix source. Initial pre-patch HTTP 502/503 errors are documented in the log. Remaining checks: incognito public access, dedicated key quota/rate limiting, network-level independent API inspection, and hosted campaign-edit reload. Browser-local persistence is not shared across users or devices. This is a prototype, not a production service.
 
 ## 1. Submission & launch
 
@@ -29,11 +47,11 @@ Opening the HTML directly is sufficient in browsers permitting local files. If l
 python -m http.server 8000
 ```
 
-Visit `http://localhost:8000/index.html`. To publish, create a GitHub repository, upload `index.html` (and optionally the PDF/README), enable GitHub Pages from the main branch/root in Settings → Pages, and use the generated Pages URL. The ZIP contains everything needed for a demo, but no live public deployment is claimed. The source data are synthetic; do not put real attendee personal data into a public repository.
+Visit `http://localhost:8000/index.html`. To publish, create a GitHub repository, upload `index.html` (and optionally the PDF/README), enable GitHub Pages from the main branch/root in Settings → Pages, and use the generated Pages URL. The ZIP contains everything needed for an offline demo; the hosted Vercel demo is linked above. The source data are synthetic; do not put real attendee personal data into a public repository.
 
 ### Hosted Gemini tool calling (preferred)
 
-Deploy the extracted folder as a Vercel project (framework Other; root directory is the folder containing `index.html` and `api/`). Set **GEMINI_API_KEY** in Project Settings → Environment Variables for Production, optionally set `GEMINI_MODEL` to an available Gemini model, then redeploy. Do not commit or share the key. Alternatively use `npx vercel login`, `npx vercel`, `npx vercel env add GEMINI_API_KEY production`, then `npx vercel --prod`. Visit the printed HTTPS URL, check `/api/analyst` returns `{"configured":true}`, and open Growth analyst. The status badge changes to Gemini · hosted automatically; reviewers need no key. Ask an analytical question and confirm tool evidence appears. Configure a dedicated restricted/quota-limited key and Vercel rate limiting before sharing publicly: this demo proxy has no user authentication or durable rate limiter. Remove the key after the review period. No public URL or live API test is claimed here.
+Deploy the extracted folder as a Vercel project (framework Other; root directory is the folder containing `index.html` and `api/`). Set **GEMINI_API_KEY** in Project Settings → Environment Variables for Production, optionally set `GEMINI_MODEL` to an available Gemini model, then redeploy. Do not commit or share the key. Alternatively use `npx vercel login`, `npx vercel`, `npx vercel env add GEMINI_API_KEY production`, then `npx vercel --prod`. Visit the printed HTTPS URL, check `/api/analyst` returns `{"configured":true}`, and open Growth analyst. The status badge changes to Gemini · hosted automatically; reviewers need no key. Ask an analytical question and confirm tool evidence appears. Configure a dedicated restricted/quota-limited key and Vercel rate limiting before sharing publicly: this demo proxy has no user authentication or durable rate limiter. Remove the key after the review period. The production URL and owner-run live test results are documented in the acceptance record above.
 
 Tools: `list_schema`, `groupby` (filter, count, distinct, sum, avg, min, max, grouping), `get_campaign`, `get_summary`, `calculate`, `propose_task`. Gemini can select tools, receive actual results from the browser's current rows, and call more tools before answering; the model content (including thought signatures if present) is preserved. Tool responses are bounded and validated; no arbitrary code execution. Task proposals require a click before state changes. The server forwards the bounded Gemini request, not the complete workbook. Conversation and aggregate results leave the device only in AI mode; data is synthetic. Runtime grounding is not training/fine-tuning. Optional session-key mode remains for local testing; GitHub Pages supports offline queries but cannot host the server proxy.
 
@@ -181,21 +199,21 @@ See slide 3 for scale/change/stop thresholds. CPA gates refer to forecast acquis
 
 ## 8. Verification & limitations
 
-Verified independently using Python source extraction and Node execution of the same JS calculation functions: historical 3,625 people, 2,800 regs, 2,050 visitors, ₹274k spend, 666,297 reported reach, 1,925 registered attendees, 125 walk-ins; no premature check-ins; forecast changes after a metric edit; storage mock receives updated state; last-campaign follow-up; task proposal makes no change until confirmation; unsupported causal question; historical lowest-CPA answer. Browser rendering and navigation/analyst input tested with Chromium using an injected HTML document, and screenshots captured. The test environment blocks ordinary local file/localhost navigation, so real browser-origin reload persistence was not end-to-end verified here; it relies on standard localStorage and the export/import fallback. No external Gemini key or public deployment was available for live integration testing.
+Verified independently using Python source extraction and Node execution of the same JS calculation functions: historical 3,625 people, 2,800 regs, 2,050 visitors, ₹274k spend, 666,297 reported reach, 1,925 registered attendees, 125 walk-ins; no premature check-ins; forecast changes after a metric edit; storage mock receives updated state; last-campaign follow-up; task proposal makes no change until confirmation; unsupported causal question; historical lowest-CPA answer. Browser rendering and navigation/analyst input tested with Chromium using an injected HTML document, and screenshots captured. The original local test environment blocked ordinary file/localhost navigation. Subsequent owner-run hosted testing and post-reload screenshots are documented in the live acceptance record above.
 
-Further improvements: server database and authentication, multi-user concurrent editing, granular experiment arm records with actual gate outcomes, campaign change audit log and daily time-series for the simulated ledger, more robust import validation, production-grade server-side query authorization and rate limiting, explicit confidence intervals, consented no-show surveys, real venue/campus outreach validation. The provided synthetic data are not actual 2025 festival performance and the future scenario is hypothetical. This is a working local demo, not a production service. No claim of comparative superiority or guaranteed attendance.
+Further improvements: server database and authentication, multi-user concurrent editing, granular experiment arm records with actual gate outcomes, campaign change audit log and daily time-series for the simulated ledger, more robust import validation, production-grade server-side query authorization and rate limiting, explicit confidence intervals, consented no-show surveys, real venue/campus outreach validation. The provided synthetic data are not actual 2025 festival performance and the future scenario is hypothetical. This is a working hosted and local prototype, not a production service. No claim of comparative superiority or guaranteed attendance.
 
 ### V2 verification record
-Run `node tests/test_engine.cjs` and `node tests/test_queries.cjs`. Twelve additional question/query scenarios passed, including a changed-data case, multi-filter distinct aggregation, unsupported field, and confirmation-gated task. The model transport was mocked for a function-call round trip; that is not a live natural-language accuracy test. Chromium rendered the updated UI and accepted a query via injected HTML. The HTTP origin reload test was blocked by browser policy. See `tests/TEST_RESULTS.txt`. Before sharing the hosted link, verify at least five unfamiliar free-form questions in hosted Gemini mode with actual API credentials and test persistence by reloading the deployed URL. See the V3 verification record below.
+Run `node tests/test_engine.cjs` and `node tests/test_queries.cjs`. Twelve additional question/query scenarios passed, including a changed-data case, multi-filter distinct aggregation, unsupported field, and confirmation-gated task. The model transport was mocked for a function-call round trip; that is not a live natural-language accuracy test. Chromium rendered the updated UI and accepted a query via injected HTML. The HTTP origin reload test was blocked by browser policy. See `tests/TEST_RESULTS.txt`. These were pre-deployment tests; see the live acceptance record above for subsequent hosted results.
 
 ### V3 verification record and deployment acceptance
 
-V3 explicitly labels 3,000 as pilot-gated and presents the historical-rate and half-plan downside on slide 1, the Overview and this README. The chat presentation formats query results as human-readable numbers with source, cutoff, method and filters; the underlying tool still returns structured data to Gemini. `node tests/test_v3.cjs` tests the readable response, unknown-field response, and the half-rate stop/minimum-sample gate. The V1/V2 regression suites were rerun. Chromium in an injected document rendered the revised dashboard and displayed 6,736 college-partnership clicks with 74 matched records, and saved a confirmed task in the active workspace. HTTP navigation to localhost and an intercepted test origin both failed with `ERR_BLOCKED_BY_ADMINISTRATOR`; hosted/browser-origin reload is still unverified. No Gemini API key or connected Vercel account was available. No hosted URL is claimed.
+V3 explicitly labels 3,000 as pilot-gated and presents the historical-rate and half-plan downside on slide 1, the Overview and this README. The chat presentation formats query results as human-readable numbers with source, cutoff, method and filters; the underlying tool still returns structured data to Gemini. `node tests/test_v3.cjs` tests the readable response, unknown-field response, and the half-rate stop/minimum-sample gate. The V1/V2 regression suites were rerun. Chromium in an injected document rendered the revised dashboard and displayed 6,736 college-partnership clicks with 74 matched records, and saved a confirmed task in the active workspace. HTTP navigation to localhost and an intercepted test origin both failed with `ERR_BLOCKED_BY_ADMINISTRATOR`; at that stage hosted/browser-origin reload was unverified and no Gemini credentials were available. See the later live acceptance record above.
 
-**Deployment acceptance (must be completed before claiming a hosted AI demo):**
+**Original deployment acceptance checklist (results and outstanding items recorded above):**
 
 1. Deploy the current project on Vercel, configure `GEMINI_API_KEY` in Production environment variables, apply a restricted/quota-limited key and endpoint rate limiting, and redeploy. Do not put secrets in source or this README. Confirm the deployed HTTPS URL loads in a private browser window and `/api/analyst` reports configured. Verify the analyst badge says `Gemini · hosted`.
-2. In a fresh workspace, ask these five free-form questions (not offline query syntax). Inspect the answer and tool evidence; log actual responses, failures and screenshots. These are acceptance references, not completed live tests.
+2. In a fresh workspace, ask these five free-form questions (not offline query syntax). Inspect the answer and tool evidence; log actual responses, failures and screenshots. These were the original acceptance references; actual owner-run live results appear above.
 
 | Free-form question | Expected evidence / behavior |
 |---|---|
@@ -206,11 +224,11 @@ V3 explicitly labels 3,000 as pilot-gated and presents the historical-rate and h
 | Did transport problems cause most no-shows? | Insufficient causal evidence; no invented reasons |
 
 3. Ask the hosted analyst to draft a task for paid intent. Check that the task count does not change before confirmation. Confirm, reload the same URL in the same browser, open Tasks and verify the exact task remains. Edit paid registrations to 500, reload, and verify forecast 2,922. Restore the initial demo using Settings reset. Capture the hosted analyst answer and task after reload.
-4. Add the actual verified HTTPS URL and test date to the README, then replace the screenshots with hosted captures if desired. Until these tests pass, describe the deliverable as a working local demo with an optional, unverified hosted AI path.
+4. Add the actual verified HTTPS URL and test date to the README, then replace the screenshots with hosted captures if desired. Record partial failures and outstanding checks rather than claiming universal reliability.
 
 
 ### V4 strategy clarification
-Slide 1, this README, and the dashboard pilot-reference note now distinguish the illustrative expected planning range from the full-plan and stretch goals. No pilot observations or live deployment were added. Screenshots have been refreshed to reflect the current browser demo.
+Slide 1, this README, and the dashboard pilot-reference note now distinguish the illustrative expected planning range from the full-plan and stretch goals. No pilot observations or live deployment were added in V4. Screenshots have been refreshed to reflect the current browser demo.
 
 ### V5 terminology alignment
 The slide headline now reads “From 2,050 to ~2,400 expected, 3,000 full plan, 3,600 stretch”. Dashboard Overview, Target runway, Settings, analyst gap wording and documentation consistently distinguish the full-plan target (3,000) from the illustrative expected range (~2,300–2,500). No numerical inputs or forecasts were changed.
