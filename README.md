@@ -9,7 +9,7 @@
 - **Targets:** 2,050 historical → ~2,300–2,500 expected planning case (assumed weights) / 3,000 full-plan target / 3,600 stretch; 749 historical-rate downside; ₹300k cap, ₹30k reserve.
 - **Run:** [Open the hosted ARRIVAL demo](https://risa-arrival.vercel.app) — no reviewer API key needed; offline HTML is also included.
 - **Verified:** four local test suites; five hosted analytical questions answered correctly (4/5 live on first attempt; 5/5 after retest); confirmed task saved and shown after reported browser reload.
-- **Known gaps:** Gemini tool-loop limits can trigger a labeled local fallback; task drafting used fallback; state is single-browser; conversion and capacity assumptions require validation. Desktop incognito access, free-tier quotas, and Vercel endpoint rate-limit configuration are owner-verified; a post-firewall live Gemini query passed. Mobile access, direct API health-check response, public-session chatbot access and hosted campaign-edit reload remain pending confirmation.
+- **Known gaps:** Gemini tool-loop limits can trigger a labeled local fallback; task drafting used fallback; state is single-browser; conversion and capacity assumptions require validation. Desktop incognito access, free-tier quotas, and Vercel endpoint rate-limit configuration are owner-verified; a post-firewall live Gemini query passed. Owner-reported on 30 Nov 2026 (latest verification update): desktop incognito and mobile access, `/api/analyst` health check (configured), public-session Gemini chatbot, hosted task persistence after reload, and hosted campaign-edit reload (B4 registrations 390 → 500; forecast 2,794 → 2,922). Not independently audited; explicit HTTP 429 enforcement not load-tested.
 
 ## Live deployment & acceptance record — 29 November 2026
 
@@ -32,12 +32,13 @@ Evidence: `verification/Task_saved.png`, `verification/Task_after_reported_reloa
 | Check | Outcome |
 |---|---|
 | Desktop incognito access | PASS — owner screenshot shows production dashboard without login. |
-| Mobile access | Pending — no mobile test evidence supplied. |
-| `/api/analyst` configured | Live Gemini function calls succeeded; direct GET response not separately captured. |
+| Mobile access | PASS — owner-reported in latest update; separate capture not supplied. |
+| `/api/analyst` configured | PASS — direct health check reported configured in latest owner update; live function calls also evidenced. |
+| Public-session Gemini chatbot | PASS — owner-reported in latest update; no separate private-session response capture supplied. |
 | Hosted task persistence after reload | PASS — owner-reported reload; saved task remains In progress. |
-| Hosted campaign-edit persistence (2,794 → 2,922) | Local regression PASS; hosted edit/reload not yet confirmed. |
+| Hosted campaign-edit persistence (2,794 → 2,922) | PASS — owner-reported B4 registration edit 390 → 500 and forecast retained after reload; local regression also passed. |
 
-Public GitHub access was confirmed by an owner-supplied incognito screenshot. Production URL: https://risa-arrival.vercel.app. Remaining checks: mobile access, direct API health-check response, chatbot access in a confirmed signed-out/private session, hosted campaign-edit reload, and explicit HTTP 429 enforcement testing. These are owner-run checks, not an independently automated remote audit.
+Public GitHub access was confirmed by an owner-supplied incognito screenshot. Production URL: https://risa-arrival.vercel.app. Additional owner-run checks reported completed 30 Nov 2026 (see above). Remaining: explicit HTTP 429 enforcement testing; network-level independent API inspection. Separate screenshots or transcripts for mobile access, the direct health-check response, the private-session chatbot and hosted B4 edit/reload were not supplied with this update; those four outcomes are recorded as reported, not independently reproduced.
 
 ### API security and cost controls — 30 November 2026
 

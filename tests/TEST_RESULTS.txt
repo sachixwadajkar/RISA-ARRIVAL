@@ -12,7 +12,19 @@ PASS LIVE: causal transport/no-show conclusion not supported (list_schema).
 Summary: 4/5 initial live successes; 5/5 correct answers including fallback; 5/5 live question coverage after retest.
 PASS FALLBACK TASK: Paid intent + creators diagnosis, CPA 215 vs threshold 160; tool loop limit reached; task drafted and saved after confirmation. No explicit numeric task success criterion saved.
 PASS OWNER-REPORTED HOSTED RELOAD: task B4, Arjun, 2027-02-03, shown Open in initial screenshot and In progress in screenshot supplied after reload instruction. See verification/Task_saved.png and verification/Task_after_reported_reload.png.
-NOT INDEPENDENTLY VERIFIED: actual reload event/network traffic; public incognito accessibility; rate limit configuration; hosted campaign-edit reload. Local persistence is device/browser-specific.
+AT TIME OF INITIAL TEST: actual reload event/network traffic, rate-limit configuration and hosted campaign-edit reload were not independently verified. Subsequent configuration evidence and reported hosted results appear below. Local persistence is device/browser-specific.
+
+HOSTED CHECK UPDATE — 30 November 2026 (owner-supplied evidence review)
+PASS OWNER: desktop incognito dashboard access at https://risa-arrival.vercel.app; no Vercel login.
+PASS OWNER-REPORTED (latest update): mobile access; separate capture not supplied.
+PASS OWNER-REPORTED (latest update): direct /api/analyst health check configured; hosted Gemini function calling also evidenced. Separate GET response capture not supplied.
+PASS OWNER-REPORTED: hosted task and In progress status persisted after reported reload.
+PASS LOCAL / PASS OWNER-REPORTED (latest update): B4 registrations 390 to 500, forecast 2,794 to 2,922, retained after hosted reload. Separate hosted edit capture not supplied.
+PASS OWNER: public GitHub repository accessible in incognito without sign-in.
+PASS OWNER-REPORTED (latest update): public-session Gemini chatbot; separate private-session response capture not supplied.
+PASS OWNER EVIDENCE: Gemini free tier, paid billing not enabled, 15 RPM / approximately 250,000 input TPM / 500 RPD; Vercel Firewall enabled for /api/analyst (all methods), five requests per 60-second fixed window per IP, configured HTTP 429 action. Post-firewall normal Gemini query returned 6,736 clicks with tool evidence.
+Hosted checks 30 Nov 2026: PASS mobile access / PASS /api/analyst configured / PASS public-session chatbot / PASS task persists after reload / PASS B4 edit 2,794→2,922 after reload (owner-reported; not independently audited).
+REMAINING: explicit HTTP 429 enforcement not load-tested; independent network-level API inspection not performed. Revoke dedicated key after review; revocation is planned, not completed.
 
 LOCAL REGRESSION RUN — merged V5 and live-fix files, all four scripts passed:
 === tests/test_engine.cjs ===
