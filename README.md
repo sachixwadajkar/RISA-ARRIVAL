@@ -9,12 +9,12 @@
 - **Targets:** 2,050 historical → ~2,300–2,500 expected planning case (assumed weights) / 3,000 full-plan target / 3,600 stretch; 749 historical-rate downside; ₹300k cap, ₹30k reserve.
 - **Run:** [Open the hosted ARRIVAL demo](https://risa-arrival.vercel.app) — no reviewer API key needed; offline HTML is also included.
 - **Verified:** four local test suites; five hosted analytical questions answered correctly (4/5 live on first attempt; 5/5 after retest); confirmed task saved and shown after reported browser reload.
-- **Known gaps:** Gemini tool-loop limits can trigger a labeled local fallback; task drafting used fallback; state is single-browser; conversion and capacity assumptions require validation. Public incognito access, endpoint rate limits and hosted campaign-edit reload remain unverified.
+- **Known gaps:** Gemini tool-loop limits can trigger a labeled local fallback; task drafting used fallback; state is single-browser; conversion and capacity assumptions require validation. Desktop incognito access, free-tier quotas, and Vercel endpoint rate-limit configuration are owner-verified; a post-firewall live Gemini query passed. Mobile access, direct API health-check response, public-session chatbot access and hosted campaign-edit reload remain pending confirmation.
 
 ## Live deployment & acceptance record — 29 November 2026
 
 **Live application:** https://risa-arrival.vercel.app  
-**Source repository:** https://github.com/sachixwadajkar/RISA-ARRIVAL (private; grant evaluator access if needed).  
+**Source repository:** https://github.com/sachixwadajkar/RISA-ARRIVAL (public).  
 **Environment:** Vercel production, Gemini server-side proxy (configured model `gemini-3.5-flash-lite`); API credentials are not included in source. Deployment and hosted test results are based on the project owner's browser transcript and screenshots, not an independent automated remote test.
 
 | Hosted acceptance question | Expected / observed | Result |
@@ -27,7 +27,37 @@
 
 **First-attempt live success:** 4/5; **final live question coverage:** 5/5 after one retest; **answer accuracy:** 5/5 including fallback. The live task prompt reached the Gemini tool-loop limit; the local analyst correctly identified paid intent underperformance (₹215 projected acquisition CPA vs ₹160 threshold), drafted a task, and saved it on explicit confirmation. The saved task was assigned to Arjun, campaign B4, due 2027-02-03. It appeared on the execution board as Open, then In progress in the screenshot submitted after the requested reload. This is owner-reported reload verification, not an independent browser automation replay. The saved action did not include an explicit numerical acceptance criterion; adding CPA ≤ ₹160 would strengthen it.
 
-Evidence: `verification/Task_saved.png`, `verification/Task_after_reported_reload.png`, and `tests/TEST_RESULTS.txt`. All four local Node test scripts were rerun on the merged V5 + live-fix source. Initial pre-patch HTTP 502/503 errors are documented in the log. Remaining checks: incognito public access, dedicated key quota/rate limiting, network-level independent API inspection, and hosted campaign-edit reload. Browser-local persistence is not shared across users or devices. This is a prototype, not a production service.
+Evidence: `verification/Task_saved.png`, `verification/Task_after_reported_reload.png`, and `tests/TEST_RESULTS.txt`. All four local Node test scripts were rerun on the merged V5 + live-fix source. Initial pre-patch HTTP 502/503 errors are documented in the log. **Hosted access and persistence update — 30 November 2026 (owner-run evidence review):**
+
+| Check | Outcome |
+|---|---|
+| Desktop incognito access | PASS — owner screenshot shows production dashboard without login. |
+| Mobile access | Pending — no mobile test evidence supplied. |
+| `/api/analyst` configured | Live Gemini function calls succeeded; direct GET response not separately captured. |
+| Hosted task persistence after reload | PASS — owner-reported reload; saved task remains In progress. |
+| Hosted campaign-edit persistence (2,794 → 2,922) | Local regression PASS; hosted edit/reload not yet confirmed. |
+
+Public GitHub access was confirmed by an owner-supplied incognito screenshot. Production URL: https://risa-arrival.vercel.app. Remaining checks: mobile access, direct API health-check response, chatbot access in a confirmed signed-out/private session, hosted campaign-edit reload, and explicit HTTP 429 enforcement testing. These are owner-run checks, not an independently automated remote audit.
+
+### API security and cost controls — 30 November 2026
+
+The following configuration was verified from the project owner's Google AI Studio and Vercel screenshots and the supplied post-firewall chatbot transcript.
+
+| Control | Owner-verified configuration / outcome |
+|---|---|
+| Gemini project / model | RISA-ARRIVAL / `gemini-3.5-flash-lite` |
+| Billing | Free tier; paid API billing not enabled at time of check |
+| Google project rate limits | 15 requests/minute, approximately 250,000 input tokens/minute, 500 requests/day |
+| Peak observed usage (28-day window) | 9 requests/minute and approximately 21,890 input tokens/minute |
+| Credential storage | `GEMINI_API_KEY` in Vercel server-side environment variables; never committed to the repository |
+| Vercel Firewall | Enabled rule `Protect Gemini API`; exact path `/api/analyst` (all HTTP methods) |
+| Firewall rate limit | 5 requests per 60-second fixed window per IP address; configured action HTTP 429 |
+| Post-firewall chatbot test | PASS — College Partnerships historical clicks = 6,736 (cutoff 2025-04-20), with `list_schema`, `groupby` and `get_campaign` tool evidence; no fallback warning |
+| HTTP 429 enforcement | Configured, not independently exercised or verified |
+
+Keep paid API billing disabled for the demo. One chat question can generate multiple upstream Gemini requests, so the per-IP firewall limit is not equivalent to Google's project-level quota. These controls reduce accidental or abusive usage but do not eliminate distributed quota exhaustion or replace authentication. Monitor usage during evaluation. **After the recruitment review window closes**, revoke the dedicated Gemini key, remove `GEMINI_API_KEY` from Vercel environment variables and redeploy. Live AI will stop; the local analytical mode remains available. Key revocation is a planned action, not a completed one.
+
+Browser-local persistence is not shared across users or devices. This is a prototype, not a production service.
 
 ## 1. Submission & launch
 
@@ -51,7 +81,7 @@ Visit `http://localhost:8000/index.html`. To publish, create a GitHub repository
 
 ### Hosted Gemini tool calling (preferred)
 
-Deploy the extracted folder as a Vercel project (framework Other; root directory is the folder containing `index.html` and `api/`). Set **GEMINI_API_KEY** in Project Settings → Environment Variables for Production, optionally set `GEMINI_MODEL` to an available Gemini model, then redeploy. Do not commit or share the key. Alternatively use `npx vercel login`, `npx vercel`, `npx vercel env add GEMINI_API_KEY production`, then `npx vercel --prod`. Visit the printed HTTPS URL, check `/api/analyst` returns `{"configured":true}`, and open Growth analyst. The status badge changes to Gemini · hosted automatically; reviewers need no key. Ask an analytical question and confirm tool evidence appears. Configure a dedicated restricted/quota-limited key and Vercel rate limiting before sharing publicly: this demo proxy has no user authentication or durable rate limiter. Remove the key after the review period. The production URL and owner-run live test results are documented in the acceptance record above.
+Deploy the extracted folder as a Vercel project (framework Other; root directory is the folder containing `index.html` and `api/`). Set **GEMINI_API_KEY** in Project Settings → Environment Variables for Production, optionally set `GEMINI_MODEL` to an available Gemini model, then redeploy. Do not commit or share the key. Alternatively use `npx vercel login`, `npx vercel`, `npx vercel env add GEMINI_API_KEY production`, then `npx vercel --prod`. Visit the printed HTTPS URL, check `/api/analyst` returns `{"configured":true}`, and open Growth analyst. The status badge changes to Gemini · hosted automatically; reviewers need no key. Ask an analytical question and confirm tool evidence appears. Use a dedicated key and configure Vercel rate limiting before sharing publicly: this demo proxy has no user authentication or built-in durable rate limiter. The deployed project is on the free tier with an enabled per-IP firewall rule, as documented in the owner-verified API security and cost controls section above. Revoke the dedicated key after the review window and remove its Vercel environment variable. The production URL and owner-run live test results are documented in the acceptance record above.
 
 Tools: `list_schema`, `groupby` (filter, count, distinct, sum, avg, min, max, grouping), `get_campaign`, `get_summary`, `calculate`, `propose_task`. Gemini can select tools, receive actual results from the browser's current rows, and call more tools before answering; the model content (including thought signatures if present) is preserved. Tool responses are bounded and validated; no arbitrary code execution. Task proposals require a click before state changes. The server forwards the bounded Gemini request, not the complete workbook. Conversation and aggregate results leave the device only in AI mode; data is synthetic. Runtime grounding is not training/fine-tuning. Optional session-key mode remains for local testing; GitHub Pages supports offline queries but cannot host the server proxy.
 
